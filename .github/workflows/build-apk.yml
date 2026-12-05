@@ -56,10 +56,10 @@ jobs:
       - name: Aplicar icono de DosisCampo a Android
         run: |
           ICON_SRC=""
-          if [ -f "icons/icon-512x512.png" ]; then
-            ICON_SRC="icons/icon-512x512.png"
-          elif [ -f "icons/icon-192x192.png" ]; then
-            ICON_SRC="icons/icon-192x192.png"
+          if [ -f "icon-512x512.png" ]; then
+            ICON_SRC="icon-512x512.png"
+          elif [ -f "icon-192x192.png" ]; then
+            ICON_SRC="icon-192x192.png"
           fi
 
           if [ -n "$ICON_SRC" ]; then
