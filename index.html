@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#367C2B">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192x192.png">
+
+<title>DosisCampo — Dron y Tractor</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+margin:0;
+padding:15px;
+background:#eef2f5;
+color:#1e293b;
+}
+
+.panel{
+display:none;
+}
+
+.activo{
+display:block;
+}
+
+.card{
+background:white;
+padding:15px;
+margin-top:12px;
+border-radius:12px;
+box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+
+h1,h2{
+text-align:center;
+margin-top:6px;
+}
+
+label{
+display:block;
+font-weight:bold;
+font-size:14px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:5px;
+margin-bottom:10px;
+border-radius:8px;
+border:1px solid #ccc;
+box-sizing:border-box;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:8px;
+border:none;
+border-radius:8px;
+background:#0b66c3;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.btn-tractor{
+background:#367C2B;
+}
+
+.btn-verde{
+background:#199c37;
+}
+
+.btn-gris{
+background:#6c757d;
+}
+
+.btn-eliminar{
+width:auto;
+padding:8px 12px;
+margin-top:0;
+background:#dc3545;
+font-size:14px;
+}
+
+.btn-pequeno{
+width:auto;
+padding:8px 12px;
+margin-top:0;
+font-size:14px;
+}
+
+.selector-equipo{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.selector-equipo button{
+margin-top:0;
+padding:16px 10px;
+}
+
+.producto{
+border:1px solid #ddd;
+border-radius:8px;
+padding:10px;
+margin-top:10px;
+}
+
+.producto-cabecera{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+margin-bottom:6px;
+}
+
+.producto-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+}
+
+.tratamiento-item{
+border:1px solid #ddd;
+border-radius:8px;
+padding:12px;
+margin-top:10px;
+background:#fafbfc;
+}
+
+.tratamiento-acciones{
+display:flex;
+gap:8px;
+margin-top:10px;
+flex-wrap:wrap;
+}
+
+.fecha-badge{
+font-size:12px;
+color:#495057;
+background:#e9ecef;
+padding:3px 8px;
+border-radius:6px;
+display:inline-block;
+margin-bottom:4px;
+}
+
+.resultado{
+background:#e8f7e8;
+padding:12px;
+border-radius:10px;
+margin-top:12px;
+}
+
+.carga{
+background:#fff3cd;
+padding:10px;
+border-radius:10px;
+margin-top:10px;
+}
+
+.vacio{
+text-align:center;
+color:#6c757d;
+padding:12px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="inicio" class="panel activo">
+
+<h1>🌾 DosisCampo</h1>
+
+<div class="card">
+
+<p class="vacio" style="margin-top:0;">¿Vas a trabajar con Dron o con Tractor?</p>
+
+<div class="selector-equipo">
+<button type="button" onclick="abrirEquipo('dron')">
+🚁 Dron
+</button>
+
+<button type="button" class="btn-tractor" onclick="abrirEquipo('tractor')">
+🚜 Tractor
+</button>
+</div>
+
+<hr style="margin: 18px 0; border: 0; border-top: 1px solid #eee;">
+
+<button type="button" class="btn-gris" onclick="abrirProductos()">
+📦 Mis productos
+</button>
+
+</div>
+
+</div>
+
+<div id="menuDron" class="panel">
+
+<h2>🚁 Tratamientos Dron</h2>
+
+<div class="card">
+
+<button type="button" onclick="nuevoTratamiento('dron')">
+🚁 Nuevo tratamiento Dron
+</button>
+
+<button type="button" onclick="abrirMisTratamientos('dron')">
+📋 Mis tratamientos Dron
+</button>
+
+<button type="button" class="btn-gris" onclick="volverInicio()">
+Inicio
+</button>
+
+</div>
+
+</div>
+
+<div id="menuTractor" class="panel">
+
+<h2>🚜 Tratamientos Tractor</h2>
+
+<div class="card">
+
+<button type="button" class="btn-tractor" onclick="nuevoTratamiento('tractor')">
+🚜 Nuevo tratamiento Tractor
+</button>
+
+<button type="button" onclick="abrirMisTratamientos('tractor')">
+📋 Mis tratamientos Tractor
+</button>
+
+<button type="button" class="btn-gris" onclick="volverInicio()">
+Inicio
+</button>
+
+</div>
+
+</div>
+
+<div id="tratamiento" class="panel">
+
+<h2 id="tituloTratamiento">🚁 Nuevo tratamiento</h2>
+
+<div class="card">
+
+<label>Parcela</label>
+<input id="parcela" value="Parcela">
+
+<label>Cultivo</label>
+<input id="cultivo" placeholder="Ej. Olivo, Almendro, Viña, Cereal...">
+
+<label>Hectáreas</label>
+<input id="ha" type="text" inputmode="decimal" placeholder="Ej. 2.5">
+
+<label>Litros por hectárea</label>
+<input id="litrosHa" type="text" inputmode="decimal" placeholder="Ej. 15">
+
+<label id="labelTanque">Capacidad tanque (L)</label>
+<input id="tanque" type="text" inputmode="decimal" value="350">
+
+<div id="productosTratamiento"></div>
+
+<button type="button" onclick="agregarProducto()">
++ Añadir producto
+</button>
+
+<button type="button" class="btn-verde" onclick="calcular()">
+CALCULAR
+</button>
+
+<button type="button" class="btn-gris" onclick="volverAEquipo()">
+Volver
+</button>
+
+</div>
+
+</div>
+
+<div id="misTratamientos" class="panel">
+
+<h2 id="tituloMisTratamientos">📋 Mis tratamientos</h2>
+
+<div class="card">
+
+<div id="listaTratamientos"></div>
+
+<button type="button" class="btn-gris" onclick="volverAEquipo()">
+Volver
+</button>
+
+</div>
+
+</div>
+
+<div id="misProductos" class="panel">
+
+<h2>📦 Mis Productos</h2>
+
+<div class="card">
+
+<label>Nombre del producto</label>
+<input id="nuevoNombre" placeholder="Ej. Roundup, Cobre...">
+
+<label>Tipo</label>
+<select id="nuevoTipo" onchange="ajustarFactorPorTipo()">
+<option value="liquido">Líquido</option>
+<option value="granulado">Granulado</option>
+</select>
+
+<label id="labelFactor">Volumen por litro (L/L)</label>
+<input id="nuevoFactor" type="text" inputmode="decimal" value="1">
+
+<button type="button" class="btn-verde" onclick="guardarProducto()">
++ Guardar producto
+</button>
+
+<hr style="margin: 18px 0; border: 0; border-top: 1px solid #eee;">
+
+<div id="listaProductos"></div>
+
+<button type="button" class="btn-gris" onclick="volverInicio()">
+Inicio
+</button>
+
+</div>
+
+</div>
+
+<div id="resultadoPantalla" class="panel">
+
+<h2 id="tituloResultado">🚁 Resultado</h2>
+
+<div id="resultadoFinal"></div>
+
+<button type="button" onclick="abrirMisTratamientos(equipoActual)">
+📋 Ver mis tratamientos
+</button>
+
+<button type="button" class="btn-gris" onclick="volverInicio()">
+Inicio
+</button>
+
+</div>
+
+<script>
+
+const productosIniciales = [];
+let equipoActual = "dron";
+
+function leerNum(valor, defecto = 0){
+if(typeof valor !== "string") valor = String(valor ?? "");
+let limpio = valor.trim().replace(",", ".");
+if(limpio === "") return defecto;
+let num = parseFloat(limpio);
+return isNaN(num) ? defecto : num;
+}
+
+function obtenerFechaActual(){
+let ahora = new Date();
+let dia = String(ahora.getDate()).padStart(2, "0");
+let mes = String(ahora.getMonth() + 1).padStart(2, "0");
+let anio = ahora.getFullYear();
+let hora = String(ahora.getHours()).padStart(2, "0");
+let min = String(ahora.getMinutes()).padStart(2, "0");
+return `${dia}/${mes}/${anio} ${hora}:${min}`;
+}
+
+function inicializaCatalogoSiNoExiste(){
+if(localStorage.getItem("catalogoProductosV2") === null){
+localStorage.setItem("catalogoProductosV2", JSON.stringify(productosIniciales));
+}
+}
+
+function obtenerCatalogo(){
+inicializaCatalogoSiNoExiste();
+return JSON.parse(localStorage.getItem("catalogoProductosV2") || "[]");
+}
+
+function guardarCatalogo(lista){
+localStorage.setItem("catalogoProductosV2", JSON.stringify(lista));
+}
+
+function claveTratamientos(equipo = equipoActual){
+return equipo === "tractor" ? "misTratamientosTractorV1" : "misTratamientosDronV1";
+}
+
+function obtenerTratamientosGuardados(equipo = equipoActual){
+return JSON.parse(localStorage.getItem(claveTratamientos(equipo)) || "[]");
+}
+
+function guardarTratamientosEnStorage(lista, equipo = equipoActual){
+localStorage.setItem(claveTratamientos(equipo), JSON.stringify(lista));
+}
+
+function pantalla(id){
+document.querySelectorAll(".panel")
+.forEach(p=>p.classList.remove("activo"));
+
+document
+.getElementById(id)
+.classList.add("activo");
+}
+
+function volverInicio(){
+pantalla("inicio");
+}
+
+function abrirEquipo(equipo){
+equipoActual = equipo;
+pantalla(equipo === "tractor" ? "menuTractor" : "menuDron");
+}
+
+function volverAEquipo(){
+abrirEquipo(equipoActual);
+}
+
+function configurarFormularioEquipo(equipo){
+equipoActual = equipo;
+let esTractor = equipo === "tractor";
+document.getElementById("tituloTratamiento").textContent =
+esTractor ? "🚜 Nuevo tratamiento Tractor" : "🚁 Nuevo tratamiento Dron";
+document.getElementById("labelTanque").textContent =
+esTractor ? "Capacidad cuba / tanque (L)" : "Capacidad tanque (L)";
+}
+
+function nuevoTratamiento(equipo){
+configurarFormularioEquipo(equipo);
+document.getElementById("parcela").value = "Parcela";
+document.getElementById("cultivo").value = "";
+document.getElementById("ha").value = "";
+document.getElementById("litrosHa").value = "";
+document.getElementById("tanque").value = equipo === "tractor" ? "1000" : "350";
+document.getElementById("productosTratamiento").innerHTML = "";
+pantalla("tratamiento");
+}
+
+function abrirMisTratamientos(equipo = equipoActual){
+equipoActual = equipo;
+document.getElementById("tituloMisTratamientos").textContent =
+equipo === "tractor" ? "📋 Mis tratamientos Tractor" : "📋 Mis tratamientos Dron";
+pantalla("misTratamientos");
+cargarTratamientos(equipo);
+}
+
+function abrirProductos(){
+pantalla("misProductos");
+cargarProductos();
+}
+
+function ajustarFactorPorTipo(){
+let tipo = document.getElementById("nuevoTipo").value;
+let labelFactor = document.getElementById("labelFactor");
+let campoFactor = document.getElementById("nuevoFactor");
+
+if(tipo === "granulado"){
+labelFactor.textContent = "Litros que ocupa cada kg (L/kg)";
+campoFactor.value = "0.6";
+} else {
+labelFactor.textContent = "Volumen por litro (L/L)";
+campoFactor.value = "1";
+}
+}
+
+function guardarProducto(){
+let nombre = document.getElementById("nuevoNombre").value.trim();
+let tipo = document.getElementById("nuevoTipo").value;
+let factorDefecto = (tipo === "granulado") ? 0.6 : 1;
+let factorVolumen = leerNum(document.getElementById("nuevoFactor").value, factorDefecto);
+
+if(nombre === ""){
+alert("Escribe el nombre del producto.");
+return;
+}
+
+if(factorVolumen < 0){
+alert("El volumen no puede ser negativo.");
+return;
+}
+
+let lista = obtenerCatalogo();
+
+let existe = lista.some(
+p => p.nombre.toLowerCase() === nombre.toLowerCase()
+);
+
+if(existe){
+alert("Ya existe un producto con ese nombre.");
+return;
+}
+
+lista.push({
+nombre,
+tipo,
+factorVolumen
+});
+
+guardarCatalogo(lista);
+
+document.getElementById("nuevoNombre").value = "";
+document.getElementById("nuevoTipo").value = "liquido";
+ajustarFactorPorTipo();
+
+cargarProductos();
+}
+
+function eliminarProducto(index){
+let lista = obtenerCatalogo();
+let producto = lista[index];
+
+if(!producto) return;
+
+if(confirm(`¿Quitar "${producto.nombre}" de Mis productos?`)){
+lista.splice(index, 1);
+guardarCatalogo(lista);
+cargarProductos();
+}
+}
+
+function cargarProductos(){
+let lista = obtenerCatalogo();
+
+if(lista.length === 0){
+document.getElementById("listaProductos").innerHTML = `
+<p class="vacio">No tienes productos guardados. Añade uno arriba.</p>
+`;
+return;
+}
+
+let html = "";
+
+lista.forEach((p, index) => {
+let unidadFactor = (p.tipo === "granulado") ? "L/kg" : "L/L";
+html += `
+<div class="producto producto-item">
+  <div>
+    <b>${p.nombre}</b><br>
+    <small>Tipo: ${p.tipo} | Ocupa: ${p.factorVolumen} ${unidadFactor}</small>
+  </div>
+  <button type="button" class="btn-eliminar" onclick="eliminarProducto(${index})">
+    🗑️ Quitar
+  </button>
+</div>
+`;
+});
+
+document.getElementById("listaProductos").innerHTML = html;
+}
+
+function agregarProducto(seleccionado = null, dosisInicial = ""){
+let catalogo = obtenerCatalogo();
+
+if(catalogo.length === 0){
+alert("Primero añade algún producto en 'Mis productos'.");
+return;
+}
+
+let opciones = "";
+catalogo.forEach(p => {
+let sel = (seleccionado === p.nombre) ? "selected" : "";
+opciones += `<option value="${p.nombre}" ${sel}>${p.nombre}</option>`;
+});
+
+document
+.getElementById("productosTratamiento")
+.insertAdjacentHTML(
+"beforeend",
+`
+<div class="producto">
+
+<div class="producto-cabecera">
+  <b>Producto</b>
+  <button type="button" class="btn-eliminar" onclick="quitarProductoTratamiento(this)">
+    🗑️ Quitar
+  </button>
+</div>
+
+<select class="nombreProducto"
+onchange="actualizarProducto(this)">
+${opciones}
+</select>
+
+<input class="dosis"
+type="text"
+inputmode="decimal"
+placeholder="Dosis por hectárea"
+value="${dosisInicial}">
+
+<input class="factorVolumen" type="hidden">
+<input class="tipo" type="hidden">
+
+</div>
+`
+);
+
+let ultimo = document.querySelectorAll("#productosTratamiento .nombreProducto");
+actualizarProducto(ultimo[ultimo.length-1]);
+}
+
+function quitarProductoTratamiento(btn){
+btn.closest(".producto").remove();
+}
+
+function actualizarProducto(sel){
+let producto = obtenerCatalogo().find(p => p.nombre === sel.value);
+let contenedor = sel.closest(".producto");
+
+if(!producto) return;
+
+let factor = (producto.factorVolumen !== undefined)
+? producto.factorVolumen
+: ((producto.tipo === "granulado") ? 0.6 : 1);
+
+contenedor.querySelector(".factorVolumen").value = factor;
+contenedor.querySelector(".tipo").value = producto.tipo;
+}
+
+function renderizarResultado({ equipo, fecha, parcela, cultivo, ha, litrosHa, tanque, caldoTotal, agua, cargas, volumenTotalProductos, productos }){
+let esTractor = (equipo || equipoActual) === "tractor";
+let icono = esTractor ? "🚜" : "🚁";
+let etiqEquipo = esTractor ? "Tractor" : "Dron";
+let etiqCarga = esTractor ? "CUBA" : "CARGA";
+
+document.getElementById("tituloResultado").textContent = `${icono} Resultado (${etiqEquipo})`;
+
+let textoCultivo = cultivo ? ` — <b>Cultivo:</b> ${cultivo}` : "";
+let html = `
+<div class="resultado">
+${fecha ? `<span class="fecha-badge">📅 ${fecha}</span> ` : ""}<span class="fecha-badge">${icono} ${etiqEquipo}</span><br>
+<b>Parcela:</b> ${parcela}${textoCultivo}<br>
+<b>Superficie:</b> ${ha} ha | <b>Dosis agua:</b> ${litrosHa} L/ha<br><br>
+<b>Caldo total:</b> ${caldoTotal.toFixed(2)} L<br><br>
+<b>Agua limpia total:</b> ${agua.toFixed(2)} L<br><br>
+<b>Cargas:</b> ${cargas} (Tanque: ${tanque} L)
+</div>
+`;
+
+html += "<div class='card'><b>PRODUCTOS TOTALES</b><br><br>";
+
+if(productos.length === 0){
+html += `<span style="color:#6c757d;">Sin productos añadidos.</span><br>`;
+} else {
+productos.forEach(p => {
+let unidadCant = (p.tipo === "liquido") ? "L" : "kg";
+let extraVol = (p.tipo === "granulado") ? ` <i>(ocupa ${p.volumen.toFixed(2)} L)</i>` : "";
+html += `
+${p.nombre}: ${p.cantidad.toFixed(2)} ${unidadCant}${extraVol}
+<br>
+`;
+});
+}
+
+html += "</div>";
+
+for(let i=1; i<=cargas; i++){
+let proporcion = (i < cargas)
+? tanque / caldoTotal
+: (caldoTotal - (tanque * (cargas - 1))) / caldoTotal;
+
+let capacidadCarga = (i < cargas)
+? tanque
+: caldoTotal - (tanque * (cargas - 1));
+
+let volumenProductosCarga = volumenTotalProductos * proporcion;
+let aguaCarga = capacidadCarga - volumenProductosCarga;
+
+html += `
+<div class="carga">
+<b>${icono} ${etiqCarga} ${i}</b><br>
+Capacidad: ${capacidadCarga.toFixed(2)} L<br>
+Agua limpia: ${aguaCarga.toFixed(2)} L<br><br>
+`;
+
+productos.forEach(p => {
+let parcial = p.cantidad * proporcion;
+html += `
+${p.nombre}: ${parcial.toFixed(2)}
+${p.tipo === "liquido" ? "L" : "kg"}
+<br>
+`;
+});
+
+html += "</div>";
+}
+
+document.getElementById("resultadoFinal").innerHTML = html;
+pantalla("resultadoPantalla");
+}
+
+function registrarTratamiento(datos, equipo = equipoActual){
+let lista = obtenerTratamientosGuardados(equipo);
+lista.unshift(datos);
+guardarTratamientosEnStorage(lista, equipo);
+}
+
+function eliminarTratamiento(index, equipo = equipoActual){
+let lista = obtenerTratamientosGuardados(equipo);
+let t = lista[index];
+if(!t) return;
+
+let etiqueta = t.cultivo ? `${t.parcela} (${t.cultivo})` : t.parcela;
+if(confirm(`¿Quitar el tratamiento de "${etiqueta}" del ${t.fecha}?`)){
+lista.splice(index, 1);
+guardarTratamientosEnStorage(lista, equipo);
+cargarTratamientos(equipo);
+}
+}
+
+function verTratamientoGuardado(index, equipo = equipoActual){
+let lista = obtenerTratamientosGuardados(equipo);
+let t = lista[index];
+if(!t) return;
+equipoActual = t.equipo || equipo;
+renderizarResultado(t);
+}
+
+function reutilizarTratamiento(index, equipo = equipoActual){
+let lista = obtenerTratamientosGuardados(equipo);
+let t = lista[index];
+if(!t) return;
+
+let destino = t.equipo || equipo;
+configurarFormularioEquipo(destino);
+
+document.getElementById("parcela").value = t.parcela;
+document.getElementById("cultivo").value = t.cultivo || "";
+document.getElementById("ha").value = t.ha;
+document.getElementById("litrosHa").value = t.litrosHa;
+document.getElementById("tanque").value = t.tanque;
+document.getElementById("productosTratamiento").innerHTML = "";
+
+let catalogo = obtenerCatalogo();
+t.productos.forEach(p => {
+let existeEnCatalogo = catalogo.some(c => c.nombre === p.nombre);
+if(existeEnCatalogo){
+agregarProducto(p.nombre, p.dosis);
+}
+});
+
+pantalla("tratamiento");
+}
+
+function cargarTratamientos(equipo = equipoActual){
+let lista = obtenerTratamientosGuardados(equipo);
+let nombreEquipo = equipo === "tractor" ? "tractor" : "dron";
+
+if(lista.length === 0){
+document.getElementById("listaTratamientos").innerHTML = `
+<p class="vacio">No tienes tratamientos de ${nombreEquipo} guardados todavía. Al calcular uno se guardará aquí.</p>
+`;
+return;
+}
+
+let html = "";
+
+lista.forEach((t, index) => {
+let resumenProductos = t.productos.length
+? t.productos.map(p => `${p.nombre} (${p.dosis} ${p.tipo === "liquido" ? "L/ha" : "kg/ha"})`).join(", ")
+: "Sin productos";
+
+let cultivoTexto = t.cultivo ? ` · <b>Cultivo:</b> ${t.cultivo}` : "";
+
+html += `
+<div class="tratamiento-item">
+  <span class="fecha-badge">📅 ${t.fecha}</span><br>
+  <b>${t.parcela}</b>${cultivoTexto} — ${t.ha} ha | ${t.caldoTotal.toFixed(2)} L (${t.cargas} cargas)<br>
+  <small>${resumenProductos}</small>
+  <div class="tratamiento-acciones">
+    <button type="button" class="btn-pequeno" onclick="verTratamientoGuardado(${index}, '${equipo}')">
+      👁️ Ver resultado
+    </button>
+    <button type="button" class="btn-pequeno btn-verde" onclick="reutilizarTratamiento(${index}, '${equipo}')">
+      ♻️ Reutilizar
+    </button>
+    <button type="button" class="btn-eliminar" onclick="eliminarTratamiento(${index}, '${equipo}')">
+      🗑️ Quitar
+    </button>
+  </div>
+</div>
+`;
+});
+
+document.getElementById("listaTratamientos").innerHTML = html;
+}
+
+function calcular(){
+let parcela = document.getElementById("parcela").value.trim() || "Parcela";
+let cultivo = document.getElementById("cultivo").value.trim();
+let ha = leerNum(document.getElementById("ha").value, 0);
+let litrosHa = leerNum(document.getElementById("litrosHa").value, 0);
+let tanqueDefecto = equipoActual === "tractor" ? 1000 : 350;
+let tanque = leerNum(document.getElementById("tanque").value, tanqueDefecto);
+
+if(ha <= 0 || litrosHa <= 0 || tanque <= 0){
+alert("Introduce valores mayores que 0 para hectáreas, litros/ha y capacidad del tanque.");
+return;
+}
+
+let caldoTotal = ha * litrosHa;
+let volumenTotalProductos = 0;
+let productos = [];
+
+document.querySelectorAll("#productosTratamiento .producto").forEach(p => {
+let nombre = p.querySelector(".nombreProducto").value;
+let dosis = leerNum(p.querySelector(".dosis").value, 0);
+let factor = leerNum(p.querySelector(".factorVolumen").value, 1);
+let tipo = p.querySelector(".tipo").value;
+
+let cantidad = ha * dosis;
+let volumen = cantidad * factor;
+
+volumenTotalProductos += volumen;
+
+productos.push({
+nombre,
+tipo,
+dosis,
+cantidad,
+volumen
+});
+});
+
+let agua = caldoTotal - volumenTotalProductos;
+let cargas = Math.ceil(caldoTotal / tanque);
+
+let registro = {
+equipo: equipoActual,
+fecha: obtenerFechaActual(),
+parcela,
+cultivo,
+ha,
+litrosHa,
+tanque,
+caldoTotal,
+agua,
+cargas,
+volumenTotalProductos,
+productos
+};
+
+registrarTratamiento(registro, equipoActual);
+renderizarResultado(registro);
+}
+
+if ("serviceWorker" in navigator) {
+window.addEventListener("load", () => {
+navigator.serviceWorker.register("./sw.js").catch(() => {});
+});
+}
+
+cargarProductos();
+
+</script>
+
+</body>
+</html>
